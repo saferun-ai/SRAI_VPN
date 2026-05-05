@@ -1,6 +1,8 @@
 [submodule "lokinet"]
 	path = lokinet
 	url = ssh://git@100.84.115.87:40022/SafeRun/SafeRunNet.git
+	branch = release/v0.0.1
 [submodule "dispatch_exitnode"]
 	path = dispatch_exitnode
 	url = ssh://git@100.84.115.87:40022/SafeRun/dispatch_exitnode.git
+	branch = release/v0.0.1
