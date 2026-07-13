@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dispatch Governance"
+  short_description: "Repo-local audit agents for dispatch_exitnode"
+  default_prompt: "Use the dispatch governance agents to verify requirements, contracts, architecture boundaries, and release readiness for dispatch_exitnode."

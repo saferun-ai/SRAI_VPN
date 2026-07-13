@@ -1,0 +1,58 @@
+{
+  "$id": "https://dispatch-exitnode.local/schemas/policy-snapshot.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PolicySnapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "exit_node_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "default_action": {
+      "type": "string",
+      "enum": ["deny", "allow"]
+    },
+    "token_policies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "token_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subscription_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "revoked", "quota_exceeded", "expired"]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "kick_existing_sessions": {
+            "type": "boolean"
+          }
+        },
+        "required": ["token_id", "subscription_id", "status", "reason", "kick_existing_sessions"]
+      }
+    }
+  },
+  "required": ["schema_version", "exit_node_id", "version", "generated_at", "default_action", "token_policies"]
+}

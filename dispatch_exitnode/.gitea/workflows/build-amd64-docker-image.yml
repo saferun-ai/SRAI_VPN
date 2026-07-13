@@ -1,0 +1,139 @@
+name: Build amd64 Docker images
+
+on:
+  push:
+    branches:
+      - release/v0.0.1
+  workflow_dispatch:
+
+jobs:
+  build-images:
+    runs-on:
+      - ubuntu24.04
+      - x86_64
+    container:
+      image: ghcr.io/catthehacker/ubuntu:act-24.04
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOCKER_DEFAULT_PLATFORM: linux/amd64
+      COMPOSE_DOCKER_CLI_BUILD: "1"
+      DOCKER_BUILDKIT: "1"
+
+    steps:
+      - name: Verify job container tooling
+        run: |
+          set -euo pipefail
+
+          if [ -z "${GITHUB_PATH:-}" ]; then
+            echo "GITHUB_PATH is not set; this Gitea runner must support action environment files." >&2
+            exit 1
+          fi
+
+          node --version
+          npm --version
+          docker --version
+          docker compose version
+          if ! docker info >/dev/null 2>&1; then
+            echo "Docker daemon is not reachable from the job container. Mount /var/run/docker.sock into this Gitea runner job container, or run a Docker-in-Docker service and set DOCKER_HOST." >&2
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          path: dispatch_exitnode
+
+      - name: Build project artifacts in Docker
+        working-directory: dispatch_exitnode
+        run: |
+          set -euo pipefail
+
+          rm -rf build apps/dispatch_backend_fastapi/dist
+
+          node_container="dispatch-exitnode-node-build-${GITHUB_RUN_ID:-local}-$$"
+          py_container="dispatch-exitnode-python-build-${GITHUB_RUN_ID:-local}-$$"
+          cleanup_build_containers() {
+            docker rm -f "$node_container" "$py_container" >/dev/null 2>&1 || true
+          }
+          trap cleanup_build_containers EXIT
+
+          docker create --name "$node_container" --platform linux/amd64 node:20-bookworm sleep infinity
+          docker start "$node_container"
+          docker exec "$node_container" mkdir -p /workspace
+          docker cp ./. "$node_container:/workspace"
+          docker exec \
+            -e HOME=/tmp \
+            -e npm_config_cache=/tmp/.npm \
+            -w /workspace/apps/web_frontend \
+            "$node_container" \
+            bash -lc 'npm ci && npm run build'
+          docker exec \
+            -e HOME=/tmp \
+            -e npm_config_cache=/tmp/.npm \
+            -w /workspace/apps/admin_frontend \
+            "$node_container" \
+            bash -lc 'npm ci && npm run build'
+          docker cp "$node_container:/workspace/build" ./build
+
+          docker create --name "$py_container" --platform linux/amd64 python:3.12-slim sleep infinity
+          docker start "$py_container"
+          docker exec "$py_container" mkdir -p /workspace/apps
+          docker cp apps/dispatch_backend_fastapi "$py_container:/workspace/apps/dispatch_backend_fastapi"
+          docker exec \
+            -e HOME=/tmp \
+            -w /workspace/apps/dispatch_backend_fastapi \
+            "$py_container" \
+            bash -lc 'python -m pip install --upgrade pip build && python -m build'
+          docker cp "$py_container:/workspace/apps/dispatch_backend_fastapi/dist" apps/dispatch_backend_fastapi/dist
+
+          test -f build/web_frontend/index.html
+          test -f build/admin_frontend/index.html
+          test -n "$(find apps/dispatch_backend_fastapi/dist -maxdepth 1 -type f -name '*.whl' -print -quit)"
+
+      - name: Build amd64 Docker image archive
+        working-directory: dispatch_exitnode/docker
+        run: |
+          set -euo pipefail
+          bash build-release-images.sh
+          test -f release-artifacts/saferun-dispatch-exitnode-images.tar.gz
+
+      - name: Verify image architectures
+        working-directory: dispatch_exitnode/docker
+        run: |
+          set -euo pipefail
+          for image in \
+            saferun-dispatch-control:release \
+            saferun-traffic-server:release \
+            saferun-dispatch-user-frontend:release \
+            saferun-dispatch-admin-frontend:release
+          do
+            architecture="$(docker image inspect "$image" --format '{{.Architecture}}')"
+            echo "$image architecture: $architecture"
+            test "$architecture" = "amd64"
+          done
+
+      - name: Package release bundle
+        working-directory: dispatch_exitnode/docker
+        run: |
+          set -euo pipefail
+
+          bundle_dir="release-artifacts/saferun-dispatch-exitnode-amd64"
+          bundle_file="release-artifacts/saferun-dispatch-exitnode-amd64.tar.gz"
+
+          rm -rf "$bundle_dir" "$bundle_file"
+          mkdir -p "$bundle_dir"
+          cp docker-compose.yml "$bundle_dir/docker-compose.yml"
+          cp release.env "$bundle_dir/release.env"
+          cp release-artifacts/saferun-dispatch-exitnode-images.tar.gz "$bundle_dir/saferun-dispatch-exitnode-images.tar.gz"
+
+          tar -C release-artifacts -czf "$bundle_file" saferun-dispatch-exitnode-amd64
+          tar -tzf "$bundle_file"
+
+      - name: Upload release bundle
+        uses: actions/upload-artifact@v3
+        with:
+          name: saferun-dispatch-exitnode-amd64
+          path: dispatch_exitnode/docker/release-artifacts/saferun-dispatch-exitnode-amd64.tar.gz
+          if-no-files-found: error

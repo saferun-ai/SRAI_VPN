@@ -1,0 +1,14 @@
+[Unit]
+Description=Dispatch ExitNode health check
+After=network-online.target dispatch-exitnode-dispatch-control.service dispatch-exitnode-traffic-server.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=lokinet
+Group=lokinet
+WorkingDirectory=/ABSOLUTE/PATH/TO/saferun_base_v0.9.14
+EnvironmentFile=-/etc/dispatch_exitnode/control-plane.env
+EnvironmentFile=-/etc/dispatch_exitnode/exitnode.env
+ExecStart=/ABSOLUTE/PATH/TO/dispatch_exitnode/scripts/check-dispatch-stack.sh
+NoNewPrivileges=true

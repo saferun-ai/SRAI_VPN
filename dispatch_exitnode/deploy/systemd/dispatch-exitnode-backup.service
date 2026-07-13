@@ -1,0 +1,12 @@
+[Unit]
+Description=Dispatch ExitNode SQLite backup
+After=dispatch-exitnode-dispatch-control.service dispatch-exitnode-traffic-server.service
+
+[Service]
+Type=oneshot
+User=lokinet
+Group=lokinet
+WorkingDirectory=/ABSOLUTE/PATH/TO/saferun_base_v0.9.14
+EnvironmentFile=-/etc/dispatch_exitnode/control-plane.env
+ExecStart=/ABSOLUTE/PATH/TO/dispatch_exitnode/scripts/backup-dispatch-sqlite.sh
+NoNewPrivileges=true

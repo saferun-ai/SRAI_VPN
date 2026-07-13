@@ -1,0 +1,82 @@
+{
+  "$id": "https://dispatch-exitnode.local/schemas/usage-report.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "UsageReport",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "exit_node_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "binding_id": {
+      "type": ["string", "null"]
+    },
+    "subscription_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "token_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "wallet_address": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "client_identity": {
+      "type": ["string", "null"]
+    },
+    "auth_type": {
+      "type": "string",
+      "enum": ["token"]
+    },
+    "window_started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window_ended_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tx_bytes_delta": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rx_bytes_delta": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "total_bytes_delta": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "schema_version",
+    "report_id",
+    "exit_node_id",
+    "subscription_id",
+    "token_id",
+    "wallet_address",
+    "session_id",
+    "auth_type",
+    "window_started_at",
+    "window_ended_at",
+    "tx_bytes_delta",
+    "rx_bytes_delta",
+    "total_bytes_delta"
+  ]
+}

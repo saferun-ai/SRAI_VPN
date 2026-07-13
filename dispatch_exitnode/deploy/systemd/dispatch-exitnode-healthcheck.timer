@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Dispatch ExitNode health check every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Persistent=true
+Unit=dispatch-exitnode-healthcheck.service
+
+[Install]
+WantedBy=timers.target

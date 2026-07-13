@@ -1,0 +1,372 @@
+/* Route and business-area sections */
+.home-panel,
+.home-brand-band,
+.marketplace-showcase,
+.plan-card,
+.access-card,
+.order-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.home-brand-band {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.2rem;
+  border-radius: 1.6rem;
+  background: #ffffff;
+  border: 1px solid rgba(22, 18, 13, 0.07);
+  box-shadow: 0 22px 42px rgba(61, 43, 29, 0.08);
+}
+
+.home-brand-copy,
+.marketplace-showcase-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.marketplace-showcase-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: start;
+}
+
+.marketplace-showcase-side {
+  flex-shrink: 0;
+}
+
+.home-brand-copy h2,
+.marketplace-showcase-copy h2 {
+  font-size: clamp(1.7rem, 2.5vw, 2.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+
+.home-brand-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.home-panel::after,
+.install-banner::after,
+.gate-panel::after,
+.admin-callout::after {
+  content: none;
+}
+
+.marketplace-intro {
+  margin: 0 0 1rem;
+}
+
+.marketplace-showcase {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: 1.6rem;
+  background: #ffffff;
+  border: 1px solid rgba(22, 18, 13, 0.07);
+  box-shadow: 0 20px 38px rgba(61, 43, 29, 0.08);
+}
+
+.plan-card {
+  background: #ffffff;
+  box-shadow: 0 18px 34px rgba(61, 43, 29, 0.08);
+}
+
+.plan-card::after {
+  content: none;
+}
+
+.plan-card-featured {
+  border-color: rgba(179, 58, 58, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(179, 58, 58, 0.08), 0 24px 42px rgba(77, 40, 33, 0.12);
+}
+
+.plan-featured-chip,
+.plan-pool-chip,
+.plan-badge,
+.plan-tag {
+  display: inline-flex;
+  width: fit-content;
+  border-radius: 999px;
+}
+
+.plan-featured-chip,
+.plan-pool-chip {
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.77rem;
+  font-weight: 800;
+}
+
+.plan-featured-chip {
+  padding: 0.34rem 0.64rem;
+  background: rgba(246, 133, 27, 0.12);
+  color: var(--accent-deep);
+}
+
+.plan-badge {
+  padding: 0.3rem 0.62rem;
+  background: rgba(179, 58, 58, 0.1);
+  color: var(--accent-deep);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.plan-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.plan-price-block {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.plan-price-value {
+  font-family: var(--display);
+  font-size: 2.35rem;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.plan-price-unit {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.plan-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(22, 18, 13, 0.06);
+}
+
+.plan-metric-item {
+  display: flex;
+  gap: 0.55rem;
+  align-items: start;
+}
+
+.plan-metric-item svg {
+  margin-top: 0.05rem;
+  color: var(--accent-deep);
+}
+
+.plan-metrics label {
+  display: block;
+  margin-bottom: 0.22rem;
+  color: var(--muted);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.plan-metrics strong {
+  display: block;
+  line-height: 1.35;
+}
+
+.tag-list {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.plan-tag {
+  padding: 0.3rem 0.58rem;
+  background: rgba(41, 93, 89, 0.1);
+  color: var(--green);
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.plan-card-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-top: auto;
+}
+
+.plan-pool-chip {
+  padding: 0.34rem 0.62rem;
+  background: rgba(22, 18, 13, 0.06);
+  color: var(--muted);
+}
+
+.access-card,
+.order-card {
+  border-radius: 1.45rem;
+  background: #ffffff;
+  border: 1px solid rgba(22, 18, 13, 0.08);
+  box-shadow: 0 18px 34px rgba(61, 43, 29, 0.08);
+}
+
+.access-card {
+  padding: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.access-card-top,
+.order-main {
+  display: flex;
+  gap: 1rem;
+  align-items: start;
+}
+
+.order-main {
+  gap: 0.8rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.access-card-top {
+  justify-content: space-between;
+}
+
+.access-card-top strong,
+.order-main strong {
+  display: block;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.access-meters {
+  grid-template-columns: minmax(160px, 1.2fr) repeat(2, minmax(120px, 0.9fr));
+  gap: 0.7rem;
+}
+
+.access-meter {
+  border: 1px solid rgba(22, 18, 13, 0.06);
+}
+
+.order-hints {
+  margin-bottom: 1rem;
+}
+
+.orders-panel-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: start;
+}
+
+.inline-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
+  color: var(--good);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.inline-refresh svg {
+  animation: refresh-spin 1.2s linear infinite;
+}
+
+@keyframes refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.order-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+}
+
+.order-icon {
+  width: 2.55rem;
+  height: 2.55rem;
+  border-radius: 0.9rem;
+}
+
+.order-state {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 0.35rem;
+  text-align: right;
+}
+
+.order-status-detail {
+  grid-column: 1 / -1;
+  margin: -0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.order-details {
+  grid-column: 1 / -1;
+}
+
+.order-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+}
+
+.order-detail-item {
+  min-width: 0;
+  padding: 0.78rem 0.85rem;
+  border: 1px solid rgba(22, 18, 13, 0.07);
+  border-radius: 0.95rem;
+  background: rgba(255, 255, 255, 0.64);
+}
+
+.order-detail-wide {
+  grid-column: 1 / -1;
+}
+
+.order-detail-item label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.order-detail-item span,
+.order-detail-item code {
+  display: block;
+  max-width: 100%;
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.order-detail-item code {
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.install-inline {
+  margin-bottom: 0.95rem;
+}
+
+.admin-callout-hints {
+  margin-top: -0.15rem;
+}

@@ -1,0 +1,18 @@
+[Unit]
+Description=Dispatch ExitNode traffic_server (FastAPI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lokinet
+Group=lokinet
+WorkingDirectory=/ABSOLUTE/PATH/TO/saferun_base_v0.9.14
+EnvironmentFile=-/etc/dispatch_exitnode/control-plane.env
+ExecStart=/ABSOLUTE/PATH/TO/dispatch_exitnode/scripts/run-traffic-server-fastapi.sh
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

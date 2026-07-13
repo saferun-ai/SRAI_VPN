@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Dispatch ExitNode SQLite backup daily
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+Persistent=true
+Unit=dispatch-exitnode-backup.service
+
+[Install]
+WantedBy=timers.target

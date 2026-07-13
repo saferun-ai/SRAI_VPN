@@ -1,0 +1,58 @@
+{
+  "$id": "https://dispatch-exitnode.local/schemas/token-meta.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TokenMeta",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "token_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subscription_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "wallet_address": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "revoked", "rotated", "expired"]
+    },
+    "algorithm": {
+      "type": "string",
+      "enum": ["opaque", "hmac", "jwt", "custom"]
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "rotated_from_token_id": {
+      "type": ["string", "null"]
+    },
+    "token_hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "preview": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "token_id",
+    "subscription_id",
+    "wallet_address",
+    "status",
+    "algorithm",
+    "issued_at",
+    "token_hash",
+    "preview"
+  ]
+}

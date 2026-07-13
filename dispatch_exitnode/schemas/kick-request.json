@@ -1,0 +1,46 @@
+{
+  "$id": "https://dispatch-exitnode.local/schemas/kick-request.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KickRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reason": {
+      "type": "string",
+      "enum": ["quota_exceeded", "token_rotated", "subscription_revoked", "manual"]
+    },
+    "subscription_id": {
+      "type": ["string", "null"]
+    },
+    "token_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "session_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "force": {
+      "type": "boolean"
+    }
+  },
+  "required": ["schema_version", "request_id", "issued_at", "reason", "token_ids", "session_ids", "force"]
+}

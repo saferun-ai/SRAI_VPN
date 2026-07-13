@@ -1,0 +1,18 @@
+[Unit]
+Description=Dispatch ExitNode auth=lmq bridge
+After=network-online.target dispatch-exitnode-dispatch-control.service
+Wants=network-online.target dispatch-exitnode-dispatch-control.service
+
+[Service]
+Type=simple
+User=lokinet
+Group=lokinet
+WorkingDirectory=/ABSOLUTE/PATH/TO/saferun_base_v0.9.14
+EnvironmentFile=-/etc/dispatch_exitnode/exitnode.env
+ExecStart=/ABSOLUTE/PATH/TO/dispatch_exitnode/scripts/run-auth-lmq.sh
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

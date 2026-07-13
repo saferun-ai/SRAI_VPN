@@ -1,0 +1,41 @@
+{
+  "$id": "https://dispatch-exitnode.local/schemas/auth-decision.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AuthDecision",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "accepted": {
+      "type": "boolean"
+    },
+    "decision": {
+      "type": "string",
+      "enum": ["accepted", "rejected", "failed"]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "subscription_id": {
+      "type": ["string", "null"]
+    },
+    "token_id": {
+      "type": ["string", "null"]
+    },
+    "session_id": {
+      "type": ["string", "null"]
+    },
+    "policy_version": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "decided_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["schema_version", "accepted", "decision", "reason", "decided_at"]
+}

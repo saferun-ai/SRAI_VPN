@@ -1,0 +1,40 @@
+{
+  "name": "dispatch-governance",
+  "version": "0.1.0",
+  "description": "Repo-local governance agents for auditing dispatch_exitnode requirements, boundaries, contracts, and readiness.",
+  "author": {
+    "name": "Saferun Local",
+    "url": "https://example.invalid/saferun-local"
+  },
+  "license": "Proprietary",
+  "keywords": [
+    "dispatch",
+    "governance",
+    "audit",
+    "requirements",
+    "lokinet",
+    "traceability"
+  ],
+  "interface": {
+    "displayName": "Dispatch Governance",
+    "shortDescription": "Audit requirement alignment, contracts, architecture boundaries, and release readiness",
+    "longDescription": "Use this repo-local plugin to review dispatch_exitnode against its requirement source of truth. The bundled agents are specialized for requirement traceability, contract drift checks, architecture boundary enforcement, and release gating based on code plus executable evidence.",
+    "developerName": "Saferun Local",
+    "category": "Coding",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://example.invalid/saferun-local",
+    "privacyPolicyURL": "https://example.invalid/saferun-local/privacy",
+    "termsOfServiceURL": "https://example.invalid/saferun-local/terms",
+    "defaultPrompt": [
+      "Audit dispatch_exitnode against README and plan",
+      "Check API and schema contract drift across the stack",
+      "Run the dispatch readiness gate and report blockers"
+    ],
+    "brandColor": "#0F766E",
+    "screenshots": []
+  }
+}

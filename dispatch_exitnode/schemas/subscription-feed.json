@@ -1,0 +1,105 @@
+{
+  "$id": "https://dispatch-exitnode.local/schemas/subscription-feed.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SubscriptionFeed",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "subscription_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "wallet_address": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "suspended", "quota_exceeded", "expired", "cancelled"]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "quota": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "used_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "remaining_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["total_bytes", "used_bytes", "remaining_bytes"]
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "node_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "exit": {
+            "type": "string"
+          },
+          "token_id": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "range": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["node_id", "name", "region", "exit", "token_id", "token", "range", "priority"]
+      }
+    },
+    "signature": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "subscription_id",
+    "wallet_address",
+    "status",
+    "version",
+    "generated_at",
+    "expires_at",
+    "quota",
+    "items"
+  ]
+}

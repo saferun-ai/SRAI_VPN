@@ -1,0 +1,275 @@
+name: release-build-debian12
+
+on:
+  push:
+    branches:
+      - release/v0.0.1
+  workflow_dispatch:
+
+jobs:
+  build-release:
+    name: build-release-debian12 (${{ matrix.arch }})
+    runs-on:
+      - ubuntu24.04
+      - x86_64
+    container:
+      image: debian:12-slim
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - amd64
+          - arm64
+
+    steps:
+      - name: Configure mainland APT mirror
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          if command -v sudo >/dev/null 2>&1; then
+            SUDO="sudo"
+          else
+            SUDO=""
+          fi
+
+          codename="$(
+            . /etc/os-release
+            printf '%s' "${VERSION_CODENAME}"
+          )"
+
+          mirror="http://mirrors.tuna.tsinghua.edu.cn/debian"
+          security_mirror="http://mirrors.tuna.tsinghua.edu.cn/debian-security"
+          sources_file="/etc/apt/sources.list.d/debian.sources"
+
+          if [ -f "${sources_file}" ]; then
+            ${SUDO} cp "${sources_file}" "${sources_file}.bak"
+          elif [ -f /etc/apt/sources.list ]; then
+            ${SUDO} cp /etc/apt/sources.list /etc/apt/sources.list.bak
+            ${SUDO} rm -f /etc/apt/sources.list
+          fi
+
+          ${SUDO} mkdir -p /etc/apt/sources.list.d
+          ${SUDO} tee "${sources_file}" >/dev/null <<EOF
+          Types: deb
+          URIs: ${mirror}
+          Suites: ${codename} ${codename}-updates ${codename}-backports
+          Components: main
+          Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+          Types: deb
+          URIs: ${security_mirror}
+          Suites: ${codename}-security
+          Components: main
+          Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+          EOF
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          if command -v sudo >/dev/null 2>&1; then
+            SUDO="sudo"
+          else
+            SUDO=""
+          fi
+
+          export DEBIAN_FRONTEND=noninteractive
+
+          ${SUDO} apt-get update
+          packages=(
+            ca-certificates
+            git
+            openssh-client
+            curl
+            python3
+            perl
+            xz-utils
+            build-essential
+            cmake
+            autoconf
+            automake
+            libtool
+            bison
+            flex
+            libcap-dev
+            pkg-config
+            libevent-dev
+            nettle-dev
+            nlohmann-json3-dev
+            nodejs
+            npm
+            file
+          )
+
+          if [ "${{ matrix.arch }}" = "arm64" ]; then
+            packages+=(
+              gcc-aarch64-linux-gnu
+              g++-aarch64-linux-gnu
+            )
+          fi
+
+          ${SUDO} apt-get install --no-install-recommends -y "${packages[@]}"
+
+      - name: Clone source
+        shell: bash
+        env:
+          CI_SERVER_URL: ${{ github.server_url }}
+          CI_REPOSITORY: ${{ github.repository }}
+          CI_REF: ${{ github.ref_name }}
+          CI_SHA: ${{ github.sha }}
+        run: |
+          set -euxo pipefail
+
+          rm -rf repo
+          git clone --recursive --branch "${CI_REF}" "${CI_SERVER_URL}/${CI_REPOSITORY}.git" repo
+          cd repo
+          git fetch --force --tags origin
+          git fetch --force origin "${CI_REF}"
+          git checkout --force "${CI_REF}"
+          git checkout --force "${CI_SHA}"
+          git submodule sync --recursive
+          git submodule update --init --recursive --depth=1 --jobs=4
+
+      - name: Build web GUI
+        working-directory: repo/webserver/webgui
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          npm ci
+          npm run build
+
+      - name: Prefetch static dependencies
+        working-directory: repo
+        shell: bash
+        env:
+          DOWNLOAD_ROUNDS: "4"
+          CURL_RETRY_COUNT: "6"
+          CURL_RETRY_DELAY: "3"
+          CURL_CONNECT_TIMEOUT: "20"
+        run: |
+          set -euxo pipefail
+
+          ./contrib/prefetch-static-deps.sh "build-${{ matrix.arch }}"
+
+      - name: Configure release build
+        working-directory: repo
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          build_dir="build-${{ matrix.arch }}"
+          cmake_args=(
+            -S .
+            -B "${build_dir}"
+            -DCMAKE_BUILD_TYPE=Release
+            -DBUILD_STATIC_DEPS=ON
+            -DSTATIC_LINK=ON
+            -DBUILD_SHARED_LIBS=OFF
+            -DBUILD_LIBLOKINET=OFF
+            -DEMBED_WEBGUI=ON
+            -DSTRIP_SYMBOLS=ON
+            -DWITH_LTO=OFF
+            -DNATIVE_BUILD=OFF
+            -DWITH_SYSTEMD=OFF
+            "-DLOCAL_MIRROR=file://$PWD/${build_dir}/static-deps-sources/src"
+          )
+
+          if [ "${{ matrix.arch }}" = "arm64" ]; then
+            cmake_args+=(
+              -DCMAKE_TOOLCHAIN_FILE="$PWD/contrib/cross/cross.toolchain.cmake"
+              -DCROSS_PLATFORM=Linux
+              -DCROSS_PREFIX=aarch64-linux-gnu
+              -DCMAKE_EXE_LINKER_FLAGS=-fstack-protector
+              -DCMAKE_CXX_FLAGS=-fdiagnostics-color=always
+              -DFORCE_OXENMQ_SUBMODULE=ON
+              -DSUBMODULE_CHECK=OFF
+            )
+          fi
+
+          cmake "${cmake_args[@]}"
+
+      - name: Compile
+        working-directory: repo
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          build_dir="build-${{ matrix.arch }}"
+
+          if ! cmake --build "${build_dir}" --parallel "$(nproc)" --verbose; then
+            echo "parallel build failed; retrying serial verbose build for diagnostics"
+            cmake --build "${build_dir}" --parallel 1 --verbose
+          fi
+
+      - name: Verify release linkage
+        working-directory: repo
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          build_dir="build-${{ matrix.arch }}"
+
+          test ! -e "${build_dir}/llarp/liblokinet.so"
+          file \
+            "${build_dir}/daemon/lokinet" \
+            "${build_dir}/daemon/lokinet-vpn" \
+            "${build_dir}/daemon/lokinet-webserver" \
+            "${build_dir}/daemon/lokinet-bootstrap"
+
+          if [ "${{ matrix.arch }}" = "amd64" ]; then
+            ldd "${build_dir}/daemon/lokinet" || true
+            ldd "${build_dir}/daemon/lokinet-webserver" || true
+          fi
+
+      - name: Package release artifacts
+        working-directory: repo
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          release_version="v0.0.1"
+          release_arch="${{ matrix.arch }}"
+          build_dir="build-${release_arch}"
+          release_dir="release-${release_arch}"
+          artifact_name="lokinet-${release_version}-debian12-linux-${release_arch}"
+
+          rm -rf "${release_dir}"
+          mkdir -p "${release_dir}/bin"
+          mkdir -p "${release_dir}/scripts"
+
+          cp -av "${build_dir}/daemon/lokinet" "${release_dir}/bin/"
+          cp -av "${build_dir}/daemon/lokinet-vpn" "${release_dir}/bin/"
+
+          if [ -f "${build_dir}/daemon/lokinet-webserver" ]; then
+            cp -av "${build_dir}/daemon/lokinet-webserver" "${release_dir}/bin/"
+          fi
+
+          if [ -f "${build_dir}/daemon/lokinet-bootstrap" ]; then
+            cp -av "${build_dir}/daemon/lokinet-bootstrap" "${release_dir}/bin/"
+          fi
+
+          cp -av webserver/scripts/lokinet-webserver-control.sh "${release_dir}/scripts/"
+          chmod 0755 "${release_dir}/scripts/lokinet-webserver-control.sh"
+
+          tar -C "${release_dir}" -czf "${artifact_name}.tar.gz" .
+          sha256sum "${artifact_name}.tar.gz" > "${artifact_name}.tar.gz.sha256"
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: lokinet-release-debian12-linux-${{ matrix.arch }}
+          path: |
+            repo/lokinet-v0.0.1-debian12-linux-${{ matrix.arch }}.tar.gz
+            repo/lokinet-v0.0.1-debian12-linux-${{ matrix.arch }}.tar.gz.sha256
+
+      - name: Show package result
+        working-directory: repo
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          ls -lh "lokinet-v0.0.1-debian12-linux-${{ matrix.arch }}.tar.gz" "lokinet-v0.0.1-debian12-linux-${{ matrix.arch }}.tar.gz.sha256"

@@ -1,0 +1,27 @@
+[Unit]
+Description=Lokinet Webserver (client / managed-exit control plane)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/ABSOLUTE/PATH/TO/saferun_base_v0.9.14
+EnvironmentFile=-/etc/dispatch_exitnode/exitnode.env
+ExecStart=/ABSOLUTE/PATH/TO/lokinet/build/daemon/lokinet-webserver \
+  --host 127.0.0.1 \
+  --port 18080 \
+  --rpc tcp://127.0.0.1:1190 \
+  --user admin \
+  --pwd change-me \
+  --lokinet-bin /ABSOLUTE/PATH/TO/lokinet/build/daemon/lokinet \
+  --pidfile /run/lokinet-webserver.pid \
+  --write-pidfile \
+  run
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

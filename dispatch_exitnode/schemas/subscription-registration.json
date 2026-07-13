@@ -1,0 +1,33 @@
+{
+  "$id": "https://dispatch-exitnode.local/schemas/subscription-registration.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SubscriptionRegistration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "subscription_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "wallet_address": {
+      "type": "string",
+      "minLength": 1
+    },
+    "total_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "token_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": ["schema_version", "subscription_id", "wallet_address", "total_bytes", "token_ids"]
+}
